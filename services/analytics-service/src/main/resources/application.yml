@@ -1,0 +1,62 @@
+# Analytics Service Configuration
+server:
+  port: 8082
+  shutdown: graceful
+
+spring:
+  application:
+    name: analytics-service
+    
+  # Kafka Consumer
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:9092}
+    consumer:
+      group-id: analytics-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 500
+      
+  # Lifecycle
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+# ClickHouse
+clickhouse:
+  url: ${CLICKHOUSE_URL:jdbc:clickhouse://127.0.0.1:8123/urlshortener}
+
+# Kafka topics  
+kafka:
+  topics:
+    click-events: click-events
+    url-events: url-events
+
+# Actuator endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+# OpenAPI
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.urlshortener: DEBUG
+    org.springframework.kafka: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] [%X{traceId:-}] %-5level %logger{36} - %msg%n"

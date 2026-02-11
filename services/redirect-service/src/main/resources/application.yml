@@ -1,0 +1,73 @@
+# Redirect Service Configuration
+server:
+  port: 8081
+  shutdown: graceful
+  netty:
+    connection-timeout: 5s
+    
+spring:
+  application:
+    name: redirect-service
+    
+  # Cassandra (Reactive)
+  cassandra:
+    contact-points: ${CASSANDRA_CONTACT_POINTS:127.0.0.1}
+    port: ${CASSANDRA_PORT:9042}
+    keyspace-name: ${CASSANDRA_KEYSPACE:urlshortener}
+    local-datacenter: ${CASSANDRA_DATACENTER:datacenter1}
+    
+  # Redis (Reactive)
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+      
+  # Kafka
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: 0  # Fire-and-forget for minimal latency
+      properties:
+        linger.ms: 1
+        batch.size: 16384
+        compression.type: lz4
+        
+  # Lifecycle
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+# Kafka topics
+kafka:
+  topics:
+    click-events: click-events
+
+# Actuator endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      percentiles:
+        http.server.requests: 0.5,0.90,0.95,0.99
+        
+# Logging
+logging:
+  level:
+    root: INFO
+    com.urlshortener: DEBUG
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] [%X{traceId:-}] %-5level %logger{36} - %msg%n"
