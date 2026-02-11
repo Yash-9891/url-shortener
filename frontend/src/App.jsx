@@ -9,7 +9,8 @@ import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import DashboardPage from './pages/DashboardPage';
 
-const API_BASE_URL = 'http://localhost:8080/api/v1/urls';
+// [DEPLOY CHANGE] Original: const API_BASE_URL = 'http://localhost:8080/api/v1/urls';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1/urls';
 
 function HomePage() {
     const [originalUrl, setOriginalUrl] = useState('');

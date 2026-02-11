@@ -1,0 +1,76 @@
+# [DEPLOY CHANGE] Render Blueprint for deploying all 3 backend services
+# To revert: delete this file (only needed for Render deployment)
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  # URL Service - CRUD operations, auth, alias management
+  - type: web
+    name: url-service
+    runtime: docker
+    dockerfilePath: services/url-service/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: POSTGRES_URL
+        sync: false  # Set manually from Neon dashboard
+      - key: POSTGRES_USER
+        sync: false
+      - key: POSTGRES_PASSWORD
+        sync: false
+      - key: CASSANDRA_CONTACT_POINTS
+        sync: false  # Set from Astra DB
+      - key: CASSANDRA_PORT
+        sync: false
+      - key: CASSANDRA_KEYSPACE
+        value: urlshortener
+      - key: CASSANDRA_DATACENTER
+        sync: false
+      - key: REDIS_HOST
+        sync: false  # Set from Upstash
+      - key: REDIS_PORT
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false  # Set from Upstash Kafka
+      - key: ALLOWED_ORIGINS
+        sync: false  # Set to your Vercel frontend URL
+      - key: BASE_URL
+        sync: false  # Set to your redirect-service Render URL
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx512m -Xms256m"
+
+  # Redirect Service - High-performance redirects
+  - type: web
+    name: redirect-service
+    runtime: docker
+    dockerfilePath: services/redirect-service/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: CASSANDRA_CONTACT_POINTS
+        sync: false
+      - key: CASSANDRA_PORT
+        sync: false
+      - key: CASSANDRA_KEYSPACE
+        value: urlshortener
+      - key: CASSANDRA_DATACENTER
+        sync: false
+      - key: REDIS_HOST
+        sync: false
+      - key: REDIS_PORT
+        sync: false
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx512m -Xms256m"
+
+  # Analytics Service - Event processing & aggregation
+  - type: web
+    name: analytics-service
+    runtime: docker
+    dockerfilePath: services/analytics-service/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: CLICKHOUSE_URL
+        sync: false  # Set from ClickHouse Cloud
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx512m -Xms256m"

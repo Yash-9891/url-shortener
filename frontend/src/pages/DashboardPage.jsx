@@ -5,8 +5,12 @@ import { Link2, Plus, BarChart2, ExternalLink, Copy, Check, Trash2, LogOut, Glob
 import { useAuth } from '../hooks/useAuth';
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:8080/api/v1';
-const ANALYTICS_URL = 'http://localhost:8082/api/v1/analytics';
+// [DEPLOY CHANGE] Original: const API_BASE_URL = 'http://localhost:8080/api/v1';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
+// [DEPLOY CHANGE] Original: const ANALYTICS_URL = 'http://localhost:8082/api/v1/analytics';
+const ANALYTICS_URL = import.meta.env.VITE_ANALYTICS_URL || 'http://localhost:8082/api/v1/analytics';
+// [DEPLOY CHANGE] Original: const REDIRECT_URL = 'http://localhost:8081';
+const REDIRECT_URL = import.meta.env.VITE_REDIRECT_URL || 'http://localhost:8081';
 
 export default function DashboardPage() {
     const { user, logout, getAuthHeader, isAuthenticated } = useAuth();
@@ -103,7 +107,8 @@ export default function DashboardPage() {
     };
 
     const copyToClipboard = (shortCode) => {
-        navigator.clipboard.writeText(`http://localhost:8081/${shortCode}`);
+        // [DEPLOY CHANGE] Original: navigator.clipboard.writeText(`http://localhost:8081/${shortCode}`);
+        navigator.clipboard.writeText(`${REDIRECT_URL}/${shortCode}`);
         setCopiedId(shortCode);
         setTimeout(() => setCopiedId(null), 2000);
     };
@@ -243,7 +248,8 @@ export default function DashboardPage() {
                                     >
                                         <td className="px-6 py-4">
                                             <a
-                                                href={`http://localhost:8081/${url.shortCode}`}
+                                                // [DEPLOY CHANGE] Original: href={`http://localhost:8081/${url.shortCode}`}
+                                                href={`${REDIRECT_URL}/${url.shortCode}`}
                                                 target="_blank"
                                                 rel="noreferrer"
                                                 className="text-primary-dark hover:text-primary font-medium flex items-center gap-1"

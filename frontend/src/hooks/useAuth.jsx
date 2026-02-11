@@ -3,7 +3,8 @@ import axios from 'axios';
 
 const AuthContext = createContext(null);
 
-const API_URL = 'http://localhost:8080/api/v1/auth';
+// [DEPLOY CHANGE] Original: const API_URL = 'http://localhost:8080/api/v1/auth';
+const API_URL = import.meta.env.VITE_AUTH_URL || 'http://localhost:8080/api/v1/auth';
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
