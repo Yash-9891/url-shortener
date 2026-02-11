@@ -59,8 +59,6 @@ graph TB
 
 ---
 
-## 🏆 FAANG-Level Engineering Highlights
-
 ### Architecture & Design Patterns
 
 | Pattern | Implementation | Why It Matters |
